@@ -102,7 +102,7 @@ docker build "${DOCKERX_ARGS[@]}"  \
  --file "${DOCKERX_WORKDIR}/src/main/bash/${DOCKERX_SUBJECT_PATH}/${DOCKERX_REPOSITORY}.dockerfile" \
  --tag "${DOCKERX_IMAGE}" "${DOCKERX_WORKDIR}/src/main/bash/${DOCKERX_SUBJECT_PATH}/"
 
-if [[ $? -ne 0 ]]; then
+if [[ $? != 0 ]]; then
  echo 'Docker build error!' >&2; exit 1; fi
 
 #
@@ -114,7 +114,7 @@ docker rm -f "${DOCKERX_CONTAINER}"
 
 docker run "--platform=${DOCKERX_PLATFORM}" -id "--name=${DOCKERX_CONTAINER}" "${DOCKERX_IMAGE}"
 
-if [[ $? -ne 0 ]]; then
+if [[ $? != 0 ]]; then
  echo 'Run error!' >&2; exit 1; fi
 
 #
@@ -123,7 +123,32 @@ for it in \
  "[[ \"\$(cat /etc/flavor)\" == \"${DOCKERX_IMAGE_FLAVOR}\" ]]" \
  'gradle --version' \
  ; do docker exec "${DOCKERX_CONTAINER}" /usr/local/bin/bash -c "${it}"
- if [[ $? -ne 0 ]]; then echo "Exec \"${it}\" error!" >&2; exit 1; fi
+ if [[ $? != 0 ]]; then echo "Exec \"${it}\" error!" >&2; exit 1; fi
+done
+
+#
+
+DOCKERX_OWNER='StanleyProjects'
+DOCKERX_REP='Useless.Java.Lib'
+
+DOCKERX_SRCDIR="/usr/src/${DOCKERX_OWNER}/${DOCKERX_REP}"
+
+docker exec "${DOCKERX_CONTAINER}" mkdir -p "${DOCKERX_SRCDIR}"
+
+if [[ $? != 0 ]]; then
+ echo 'Make dir error!' >&2; exit 1; fi
+
+DOCKERX_SRC_COMMIT='23c2c846eefcaf76a9e675e6e60e961c2e0a3703'
+
+for it in \
+ 'git init' \
+ "git remote add origin https://github.com/${DOCKERX_OWNER}/${DOCKERX_REP}.git" \
+ "git fetch origin ${DOCKERX_SRC_COMMIT}" \
+ "git checkout ${DOCKERX_SRC_COMMIT}" \
+ 'gradle clean' \
+ 'gradle sample:run' \
+ ; do docker exec -w "${DOCKERX_SRCDIR}" "${DOCKERX_CONTAINER}" /usr/local/bin/bash -c "${it}"
+ if [[ $? != 0 ]]; then echo "Exec \"${it}\" error!" >&2; exit 1; fi
 done
 
 #
@@ -138,7 +163,7 @@ read -r YES_OR_NOT
 
 if [[ "${YES_OR_NOT}" == 'yes' ]]; then
  docker push "${DOCKERX_IMAGE}"
- if [[ $? -ne 0 ]]; then echo 'Docker push error!' >&2; exit 1; fi
+ if [[ $? != 0 ]]; then echo 'Docker push error!' >&2; exit 1; fi
  echo "\"${DOCKERX_REPOSITORY}:${DOCKERX_IMAGE_TAG}\" pushed to \"${DOCKERX_HOST}\"."
 fi
 
@@ -152,7 +177,7 @@ if [[ "${YES_OR_NOT}" == 'yes' ]]; then
  git -C "${DOCKERX_WORKDIR}" add . \
   && git -C "${DOCKERX_WORKDIR}" commit -m "${DOCKERX_REPOSITORY}:${DOCKERX_IMAGE_TAG}" \
   && git -C "${DOCKERX_WORKDIR}" push
- if [[ $? -ne 0 ]]; then echo 'Git push error!' >&2; exit 1; fi
+ if [[ $? != 0 ]]; then echo 'Git push error!' >&2; exit 1; fi
  echo "\"${DOCKERX_REPOSITORY}:${DOCKERX_IMAGE_TAG}\" pushed to \"${DOCKERX_ORIGIN}\"."
 fi
 
@@ -164,7 +189,7 @@ read -r YES_OR_NOT
 if [[ "${YES_OR_NOT}" == 'yes' ]]; then
  git -C "${DOCKERX_WORKDIR}" tag "${DOCKERX_REPOSITORY}/${DOCKERX_IMAGE_TAG}" \
   && git -C "${DOCKERX_WORKDIR}" push origin tag "${DOCKERX_REPOSITORY}/${DOCKERX_IMAGE_TAG}"
- if [[ $? -ne 0 ]]; then echo "Git push \"${DOCKERX_REPOSITORY}/${DOCKERX_IMAGE_TAG}\" error!" >&2; exit 1; fi
+ if [[ $? != 0 ]]; then echo "Git push \"${DOCKERX_REPOSITORY}/${DOCKERX_IMAGE_TAG}\" error!" >&2; exit 1; fi
  git -C "${DOCKERX_WORKDIR}" log --graph --all -2
 fi
 
