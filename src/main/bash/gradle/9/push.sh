@@ -93,13 +93,14 @@ DOCKERX_IMAGE="${DOCKERX_HOST}/${DOCKERX_NAMESPACE}/${DOCKERX_REPOSITORY}:${DOCK
 DOCKERX_ARGS=()
 DOCKERX_ARGS+=("--progress=${DOCKERX_PROGRESS}")
 DOCKERX_ARGS+=("--platform=${DOCKERX_PLATFORM}")
+DOCKERX_ARGS+=('--build-arg' "DOCKERX_ARCH=${DOCKERX_ARCH}")
 
 if [[ "${DOCKERX_CACHE}" != 'true' ]]; then
  DOCKERX_ARGS+=('--no-cache')
 fi
 
 docker build "${DOCKERX_ARGS[@]}"  \
- --file "${DOCKERX_WORKDIR}/src/main/bash/${DOCKERX_SUBJECT_PATH}/${DOCKERX_REPOSITORY}.dockerfile" \
+ --file "${DOCKERX_WORKDIR}/src/main/bash/${DOCKERX_SUBJECT_PATH}/${DOCKERX_SUBJECT}-${DOCKERX_SUBJECT_VERSION}.dockerfile" \
  --tag "${DOCKERX_IMAGE}" "${DOCKERX_WORKDIR}/src/main/bash/${DOCKERX_SUBJECT_PATH}/"
 
 if [[ $? != 0 ]]; then
