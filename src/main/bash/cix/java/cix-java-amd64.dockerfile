@@ -1,4 +1,4 @@
-from docker.io/kepocnhh/gradle-9-amd64:1-a
+from docker.io/kepocnhh/maven-3-amd64:1-a
 
 #
 
@@ -75,6 +75,11 @@ user "${USER}:${GROUP}"
 
 env GRADLE_USER_HOME="${HOME}/.gradle"
 copy --chown="${USER}:${GROUP}" 'gradle.properties' "${GRADLE_USER_HOME}/gradle.properties"
+
+#
+
+env MAVEN_USER_HOME="${HOME}/.m2"
+copy --chown="${USER}:${GROUP}" 'settings.xml' "${MAVEN_USER_HOME}/settings.xml"
 
 #
 
