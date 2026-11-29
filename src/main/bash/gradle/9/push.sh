@@ -93,14 +93,13 @@ DOCKERX_IMAGE="${DOCKERX_HOST}/${DOCKERX_NAMESPACE}/${DOCKERX_REPOSITORY}:${DOCK
 DOCKERX_ARGS=()
 DOCKERX_ARGS+=("--progress=${DOCKERX_PROGRESS}")
 DOCKERX_ARGS+=("--platform=${DOCKERX_PLATFORM}")
-DOCKERX_ARGS+=('--build-arg' "DOCKERX_ARCH=${DOCKERX_ARCH}")
 
 if [[ "${DOCKERX_CACHE}" != 'true' ]]; then
  DOCKERX_ARGS+=('--no-cache')
 fi
 
 docker build "${DOCKERX_ARGS[@]}"  \
- --file "${DOCKERX_WORKDIR}/src/main/bash/${DOCKERX_SUBJECT_PATH}/${DOCKERX_SUBJECT}-${DOCKERX_SUBJECT_VERSION}.dockerfile" \
+ --file "${DOCKERX_WORKDIR}/src/main/bash/${DOCKERX_SUBJECT_PATH}/${DOCKERX_REPOSITORY}.dockerfile" \
  --tag "${DOCKERX_IMAGE}" "${DOCKERX_WORKDIR}/src/main/bash/${DOCKERX_SUBJECT_PATH}/"
 
 if [[ $? != 0 ]]; then
@@ -129,7 +128,7 @@ done
 
 #
 
-DOCKERX_OWNER='StanleyProjects'
+DOCKERX_OWNER='stanuseless'
 DOCKERX_REP='Useless.Java.Lib'
 
 DOCKERX_SRCDIR="/usr/src/${DOCKERX_OWNER}/${DOCKERX_REP}"
@@ -139,16 +138,16 @@ docker exec "${DOCKERX_CONTAINER}" mkdir -p "${DOCKERX_SRCDIR}"
 if [[ $? != 0 ]]; then
  echo 'Make dir error!' >&2; exit 1; fi
 
-DOCKERX_SRC_COMMIT='23c2c846eefcaf76a9e675e6e60e961c2e0a3703'
+DOCKERX_SRC_COMMIT='686627b228c4e720e3901647554e43c6e5450041'
 
 for it in \
  'git init' \
  "git remote add origin https://github.com/${DOCKERX_OWNER}/${DOCKERX_REP}.git" \
  "git fetch origin ${DOCKERX_SRC_COMMIT}" \
  "git checkout ${DOCKERX_SRC_COMMIT}" \
- 'gradle clean' \
- 'gradle sample:run' \
- ; do docker exec -w "${DOCKERX_SRCDIR}" "${DOCKERX_CONTAINER}" /usr/local/bin/bash -c "${it}"
+ 'timeout 1m gradle clean --info' \
+ 'timeout 1m gradle sample:run --info' \
+ ; do docker exec -t -w "${DOCKERX_SRCDIR}" "${DOCKERX_CONTAINER}" /usr/local/bin/bash -c "${it}"
  if [[ $? != 0 ]]; then echo "Exec \"${it}\" error!" >&2; exit 1; fi
 done
 

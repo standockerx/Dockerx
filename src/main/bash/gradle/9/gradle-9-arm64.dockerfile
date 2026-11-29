@@ -1,6 +1,4 @@
-arg DOCKERX_ARCH
-
-from docker.io/kepocnhh/java-21-${DOCKERX_ARCH}:1-a
+from docker.io/kepocnhh/java-21-arm64:1-a
 
 #
 
