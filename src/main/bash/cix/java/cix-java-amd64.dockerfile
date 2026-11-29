@@ -73,13 +73,13 @@ user "${USER}:${GROUP}"
 
 #
 
-env GRADLE_USER_HOME="${HOME}/.gradle"
+env GRADLE_USER_HOME="${HOME}/.local/share/gradle"
 copy --chown="${USER}:${GROUP}" 'gradle.properties' "${GRADLE_USER_HOME}/gradle.properties"
 
 #
 
-env MAVEN_USER_HOME="${HOME}/.m2"
-copy --chown="${USER}:${GROUP}" 'settings.xml' "${MAVEN_USER_HOME}/settings.xml"
+env MAVEN_OPTS="-Duser.home=${HOME}"
+copy --chown="${USER}:${GROUP}" 'settings.xml' "${HOME}/.m2/settings.xml"
 
 #
 
