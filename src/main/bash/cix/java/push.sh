@@ -126,6 +126,9 @@ for it in \
  "[[ \"\$(cat /etc/flavor)\" == \"${DOCKERX_IMAGE_FLAVOR}\" ]]" \
  'java --version' \
  'gradle --version' \
+ '[[ -s "${GRADLE_USER_HOME}/gradle.properties" ]]' \
+ 'mvn --version' \
+ '[[ -s "${MAVEN_USER_HOME}/settings.xml" ]]' \
  ; do docker exec "${DOCKERX_CONTAINER}" /usr/local/bin/bash -c "${it}"
  if [[ $? != 0 ]]; then echo "Exec \"${it}\" error!" >&2; exit 1; fi
 done
