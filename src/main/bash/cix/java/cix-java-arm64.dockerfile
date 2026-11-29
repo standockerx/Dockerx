@@ -1,4 +1,4 @@
-from docker.io/kepocnhh/gradle-9-arm64:1-a
+from docker.io/kepocnhh/maven-3-arm64:1-a
 
 #
 
