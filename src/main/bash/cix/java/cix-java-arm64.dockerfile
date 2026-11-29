@@ -78,6 +78,11 @@ copy --chown="${USER}:${GROUP}" 'gradle.properties' "${GRADLE_USER_HOME}/gradle.
 
 #
 
+env MAVEN_USER_HOME="${HOME}/.m2"
+copy --chown="${USER}:${GROUP}" 'settings.xml' "${MAVEN_USER_HOME}/settings.xml"
+
+#
+
 env CIX_WORKDIR="${HOME}/.local/src/cix"
 env CIX_SHARED="${HOME}/.local/share/cix"
 
