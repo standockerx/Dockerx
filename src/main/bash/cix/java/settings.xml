@@ -3,7 +3,7 @@
         <server>
             <id>${repositoryId}</id>
             <username>${repo.username}</username>
-            <password>${repo.password}</password>
+            <password>${env.MVN_PASSWORD}</password>
         </server>
     </servers>
 </settings>
