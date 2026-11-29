@@ -132,6 +132,27 @@ done
 
 #
 
+DOCKERX_OWNER='stanuseless'
+DOCKERX_REP='Useless.Java.Lib'
+
+if [[ $? != 0 ]]; then
+ echo 'Make dir error!' >&2; exit 1; fi
+
+DOCKERX_SRC_COMMIT='686627b228c4e720e3901647554e43c6e5450041'
+
+for it in \
+ 'git init' \
+ "git remote add origin https://github.com/${DOCKERX_OWNER}/${DOCKERX_REP}.git" \
+ "git fetch origin ${DOCKERX_SRC_COMMIT}" \
+ "git checkout ${DOCKERX_SRC_COMMIT}" \
+ 'timeout 1m gradle clean --info' \
+ 'timeout 1m gradle sample:run --info' \
+ ; do docker exec -t "${DOCKERX_CONTAINER}" /usr/local/bin/bash -c "${it}"
+ if [[ $? != 0 ]]; then echo "Exec \"${it}\" error!" >&2; exit 1; fi
+done
+
+#
+
 docker stop "${DOCKERX_CONTAINER}"
 docker rm -f "${DOCKERX_CONTAINER}"
 
