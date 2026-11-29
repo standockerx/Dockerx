@@ -48,14 +48,6 @@ run TMP_PATH="$(mktemp)"; \
 
 #
 
-env CIX_WORKDIR='/.cix/workdir'
-env CIX_SHARED='/.cix/shared'
-
-run mkdir -p "${CIX_WORKDIR}" \
- && mkdir -p "${CIX_SHARED}"
-
-workdir /.cix/workdir
-
 env CIX_VERSION='0.4.0-UNSTABLE'
 env CIX_HOME="/opt/CIx-${CIX_VERSION}"
 env cix="${CIX_HOME}/src/main/bash"
@@ -64,5 +56,29 @@ run TMP_PATH="$(mktemp)" \
  && curl -m 32 -f -L "https://github.com/stancix/CIx/releases/download/${CIX_VERSION}/CIx-${CIX_VERSION}.tar.gz" -o "${TMP_PATH}" \
  && mkdir "${CIX_HOME}" \
  && tar -xf "${TMP_PATH}" -C "${CIX_HOME}" && rm "${TMP_PATH}"
+
+#
+
+env USER='worker'
+env GROUP='workers'
+env LOGNAME="${USER}"
+env HOME="/home/${USER}"
+
+run mkdir -p "${HOME}" \
+ && groupadd --gid 1000 "${GROUP}" \
+ && useradd --uid 1000 --gid "${GROUP}" --home-dir "${HOME}" --shell '/usr/local/bin/bash' "${USER}" \
+ && chown -R "${USER}:${GROUP}" "${HOME}"
+
+user "${USER}:${GROUP}"
+
+#
+
+env CIX_WORKDIR="${HOME}/.local/src/cix"
+env CIX_SHARED="${HOME}/.local/share/cix"
+
+run mkdir -p "${CIX_WORKDIR}" \
+ && mkdir -p "${CIX_SHARED}"
+
+workdir "${CIX_WORKDIR}"
 
 #

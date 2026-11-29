@@ -112,7 +112,10 @@ DOCKERX_CONTAINER="container.${DOCKERX_REPOSITORY}"
 docker stop "${DOCKERX_CONTAINER}"
 docker rm -f "${DOCKERX_CONTAINER}"
 
-docker run "--platform=${DOCKERX_PLATFORM}" -id "--name=${DOCKERX_CONTAINER}" "${DOCKERX_IMAGE}"
+docker run "--platform=${DOCKERX_PLATFORM}" -id \
+ --cap-drop ALL \
+ --security-opt 'no-new-privileges=true' \
+ "--name=${DOCKERX_CONTAINER}" "${DOCKERX_IMAGE}"
 
 if [[ $? != 0 ]]; then
  echo 'Run error!' >&2; exit 1; fi
