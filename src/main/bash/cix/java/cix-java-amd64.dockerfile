@@ -48,7 +48,7 @@ run TMP_PATH="$(mktemp)"; \
 
 #
 
-env CIX_VERSION='0.4.1-UNSTABLE'
+env CIX_VERSION='0.4.2-UNSTABLE'
 env CIX_HOME="/opt/CIx-${CIX_VERSION}"
 env cix="${CIX_HOME}/src/main/bash"
 
@@ -73,7 +73,7 @@ user "${USER}:${GROUP}"
 
 #
 
-env GRADLE_USER_HOME="${HOME}/.local/share/gradle"
+env GRADLE_USER_HOME="${HOME}/.gradle"
 copy --chown="${USER}:${GROUP}" 'gradle.properties' "${GRADLE_USER_HOME}/gradle.properties"
 
 #
