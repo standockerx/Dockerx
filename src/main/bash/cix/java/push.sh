@@ -85,7 +85,7 @@ DOCKERX_SUBJECT='cix'
 DOCKERX_SUBJECT_VERSION='java'
 DOCKERX_SUBJECT_PATH="${DOCKERX_SUBJECT}/${DOCKERX_SUBJECT_VERSION}"
 DOCKERX_REPOSITORY="${DOCKERX_SUBJECT}-${DOCKERX_SUBJECT_VERSION}-${DOCKERX_ARCH}"
-DOCKERX_IMAGE_VERSION_CODE=7
+DOCKERX_IMAGE_VERSION_CODE=8
 DOCKERX_IMAGE_FLAVOR='a'
 DOCKERX_IMAGE_TAG="${DOCKERX_IMAGE_VERSION_CODE}-${DOCKERX_IMAGE_FLAVOR}"
 DOCKERX_IMAGE="${DOCKERX_HOST}/${DOCKERX_NAMESPACE}/${DOCKERX_REPOSITORY}:${DOCKERX_IMAGE_TAG}"
@@ -141,16 +141,29 @@ DOCKERX_REP='Useless.Java.Lib'
 if [[ $? != 0 ]]; then
  echo 'Make dir error!' >&2; exit 1; fi
 
-DOCKERX_SRC_COMMIT='686627b228c4e720e3901647554e43c6e5450041'
+DOCKERX_SRC_COMMIT='06fde41d3bf7f493caf2eff48755fb9765ae728b'
 
 for it in \
  'git init' \
  "git remote add origin https://github.com/${DOCKERX_OWNER}/${DOCKERX_REP}.git" \
  "git fetch origin ${DOCKERX_SRC_COMMIT}" \
  "git checkout ${DOCKERX_SRC_COMMIT}" \
- 'timeout 1m gradle clean --info' \
- 'timeout 1m gradle sample:run --info' \
+ 'timeout 2m gradle clean --info' \
+ 'timeout 2m gradle sample:run --info' \
  ; do docker exec -t "${DOCKERX_CONTAINER}" /usr/local/bin/bash -c "${it}"
+ if [[ $? != 0 ]]; then echo "Exec \"${it}\" error!" >&2; exit 1; fi
+done
+
+#
+
+for it in \
+ '$cix/java/lib/assemble.sh --rep_owner "${CIX_REP_OWNER}" --rep_name "${CIX_REP_NAME}" --build_variant "${CIX_BUILD_VARIANT}"' \
+ '$cix/java/lib/checks.sh --build_variant "${CIX_BUILD_VARIANT}"' \
+ ; do docker exec -t \
+  --env "CIX_REP_OWNER=${DOCKERX_OWNER}" \
+  --env "CIX_REP_NAME=${DOCKERX_REP}" \
+  --env 'CIX_BUILD_VARIANT=unstable' \
+  "${DOCKERX_CONTAINER}" /usr/local/bin/bash -c "timeout 2m ${it}"
  if [[ $? != 0 ]]; then echo "Exec \"${it}\" error!" >&2; exit 1; fi
 done
 
