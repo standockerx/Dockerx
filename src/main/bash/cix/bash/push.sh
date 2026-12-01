@@ -138,6 +138,35 @@ done
 
 #
 
+DOCKERX_OWNER='stanuseless'
+DOCKERX_REP='Useless.Bash'
+DOCKERX_SRC_COMMIT='4542fd0eb1b15e044141659b537391bd126ce7ed'
+
+for it in \
+ 'git init' \
+ "git remote add origin https://github.com/${DOCKERX_OWNER}/${DOCKERX_REP}.git" \
+ "git fetch origin ${DOCKERX_SRC_COMMIT}" \
+ "git checkout ${DOCKERX_SRC_COMMIT}" \
+ ; do docker exec -t "${DOCKERX_CONTAINER}" /usr/local/bin/bash -c "${it}"
+ if [[ $? != 0 ]]; then echo "Exec \"${it}\" error!" >&2; exit 1; fi
+done
+
+#
+
+for it in \
+ '$cix/bash/assemble.sh --rep_owner "${CIX_REP_OWNER}" --rep_name "${CIX_REP_NAME}" --build_variant "${CIX_BUILD_VARIANT}" --signing_alias "${CIX_SIGNING_ALIAS}"' \
+ '$cix/bash/checks.sh --build_variant "${CIX_BUILD_VARIANT}"' \
+ ; do docker exec -t \
+  --env "CIX_REP_OWNER=${DOCKERX_OWNER}" \
+  --env "CIX_REP_NAME=${DOCKERX_REP}" \
+  --env 'CIX_BUILD_VARIANT=release' \
+  --env 'CIX_SIGNING_ALIAS=release' \
+  "${DOCKERX_CONTAINER}" /usr/local/bin/bash -c "${it}"
+ if [[ $? != 0 ]]; then echo "Exec \"${it}\" error!" >&2; exit 1; fi
+done
+
+#
+
 docker stop "${DOCKERX_CONTAINER}"
 docker rm -f "${DOCKERX_CONTAINER}"
 
