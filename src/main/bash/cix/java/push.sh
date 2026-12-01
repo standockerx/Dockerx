@@ -85,7 +85,7 @@ DOCKERX_SUBJECT='cix'
 DOCKERX_SUBJECT_VERSION='java'
 DOCKERX_SUBJECT_PATH="${DOCKERX_SUBJECT}/${DOCKERX_SUBJECT_VERSION}"
 DOCKERX_REPOSITORY="${DOCKERX_SUBJECT}-${DOCKERX_SUBJECT_VERSION}-${DOCKERX_ARCH}"
-DOCKERX_IMAGE_VERSION_CODE=9
+DOCKERX_IMAGE_VERSION_CODE=10
 DOCKERX_IMAGE_FLAVOR='a'
 DOCKERX_IMAGE_TAG="${DOCKERX_IMAGE_VERSION_CODE}-${DOCKERX_IMAGE_FLAVOR}"
 DOCKERX_IMAGE="${DOCKERX_HOST}/${DOCKERX_NAMESPACE}/${DOCKERX_REPOSITORY}:${DOCKERX_IMAGE_TAG}"
@@ -162,7 +162,7 @@ if [[ $? -ne 0 ]]; then
 
 for it in \
  '$cix/java/lib/assemble.sh --rep_owner "${CIX_REP_OWNER}" --rep_name "${CIX_REP_NAME}" --build_variant "${CIX_BUILD_VARIANT}"' \
- '$cix/java/lib/checks.sh --build_variant "${CIX_BUILD_VARIANT}"' \
+ '$cix/java/lib/checks_unstable.sh' \
  '$cix/java/lib/jar_sign.sh --signing_password_src SIGNING_PASSWORD' \
  ; do docker exec -t \
   --env "CIX_REP_OWNER=${DOCKERX_OWNER}" \
