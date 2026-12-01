@@ -68,7 +68,7 @@ run TMP_PATH="$(mktemp)"; \
 
 #
 
-env CIX_VERSION='0.4.5-UNSTABLE'
+env CIX_VERSION='0.4.6-UNSTABLE'
 env CIX_HOME="/opt/CIx-${CIX_VERSION}"
 env cix="${CIX_HOME}/src/main/bash"
 
