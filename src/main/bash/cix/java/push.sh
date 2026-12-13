@@ -137,10 +137,6 @@ done
 
 DOCKERX_OWNER='stanuseless'
 DOCKERX_REP='Useless.Java.Lib'
-
-if [[ $? != 0 ]]; then
- echo 'Make dir error!' >&2; exit 1; fi
-
 DOCKERX_SRC_COMMIT='a444e937fcb784bf9786982a0f866d9fbf3b0d20'
 
 for it in \
