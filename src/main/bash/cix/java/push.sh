@@ -85,7 +85,7 @@ DOCKERX_SUBJECT='cix'
 DOCKERX_SUBJECT_VERSION='java'
 DOCKERX_SUBJECT_PATH="${DOCKERX_SUBJECT}/${DOCKERX_SUBJECT_VERSION}"
 DOCKERX_REPOSITORY="${DOCKERX_SUBJECT}-${DOCKERX_SUBJECT_VERSION}-${DOCKERX_ARCH}"
-DOCKERX_IMAGE_VERSION_CODE=15
+DOCKERX_IMAGE_VERSION_CODE=16
 DOCKERX_IMAGE_FLAVOR='a'
 DOCKERX_IMAGE_TAG="${DOCKERX_IMAGE_VERSION_CODE}-${DOCKERX_IMAGE_FLAVOR}"
 DOCKERX_IMAGE="${DOCKERX_HOST}/${DOCKERX_NAMESPACE}/${DOCKERX_REPOSITORY}:${DOCKERX_IMAGE_TAG}"
@@ -138,6 +138,7 @@ done
 DOCKERX_OWNER='stanuseless'
 DOCKERX_REP='Useless.Java.Lib'
 DOCKERX_SRC_COMMIT='a444e937fcb784bf9786982a0f866d9fbf3b0d20'
+DOCKERX_PASSWORD='qwe123'
 
 for it in \
  'git init' \
@@ -152,7 +153,7 @@ done
 
 #
 
-docker cp --archive '.excluded/ec/debug.p12' "${DOCKERX_CONTAINER}:/home/worker/.local/share/cix/debug.pkcs12"
+docker cp --archive "${DOCKERX_WORKDIR}/src/main/res/keys.p12" "${DOCKERX_CONTAINER}:/home/worker/.local/share/cix/debug.pkcs12"
 if [[ $? -ne 0 ]]; then
  echo 'Copy keys error!' >&2; exit 1; fi
 
@@ -162,11 +163,59 @@ for it in \
  '$cix/java/lib/assemble_artifact.sh --build_variant "${CIX_BUILD_VARIANT}"' \
  '$cix/java/lib/checks_unstable.sh' \
  '$cix/java/lib/jar_sign.sh --signing_password_src SIGNING_PASSWORD' \
+ 'rm -rf "${CIX_WORKDIR}/lib/build/"' \
+ 'rm -rf "${CIX_SHARED}/"*' \
  ; do docker exec -t \
   --env "CIX_REP_OWNER=${DOCKERX_OWNER}" \
   --env "CIX_REP_NAME=${DOCKERX_REP}" \
   --env 'CIX_BUILD_VARIANT=unstable' \
-  --env 'SIGNING_PASSWORD=qwe123' \
+  --env "SIGNING_PASSWORD=${DOCKERX_PASSWORD}" \
+  "${DOCKERX_CONTAINER}" /usr/local/bin/bash -c "timeout 2m ${it}"
+ if [[ $? != 0 ]]; then echo "Exec \"${it}\" error!" >&2; exit 1; fi
+done
+
+#
+
+docker cp --archive "${DOCKERX_WORKDIR}/src/main/res/keys.p12" "${DOCKERX_CONTAINER}:/home/worker/.local/share/cix/debug.pkcs12"
+if [[ $? -ne 0 ]]; then
+ echo 'Copy keys error!' >&2; exit 1; fi
+
+for it in \
+ '$cix/tsa/check_tsa.sh' \
+ '$cix/java/lib/assemble_metadata.sh --rep_owner "${CIX_REP_OWNER}" --rep_name "${CIX_REP_NAME}" --build_variant "${CIX_BUILD_VARIANT}"' \
+ '$cix/java/lib/assemble_artifact.sh --build_variant "${CIX_BUILD_VARIANT}"' \
+ '$cix/java/lib/checks_snapshot.sh' \
+ '$cix/java/lib/jar_sign.sh --signing_password_src SIGNING_PASSWORD' \
+ 'rm -rf "${CIX_WORKDIR}/lib/build/"' \
+ 'rm -rf "${CIX_SHARED}/"*' \
+ ; do docker exec -t \
+  --env "CIX_REP_OWNER=${DOCKERX_OWNER}" \
+  --env "CIX_REP_NAME=${DOCKERX_REP}" \
+  --env 'CIX_BUILD_VARIANT=snapshot' \
+  --env "SIGNING_PASSWORD=${DOCKERX_PASSWORD}" \
+  "${DOCKERX_CONTAINER}" /usr/local/bin/bash -c "timeout 2m ${it}"
+ if [[ $? != 0 ]]; then echo "Exec \"${it}\" error!" >&2; exit 1; fi
+done
+
+#
+
+docker cp --archive "${DOCKERX_WORKDIR}/src/main/res/keys.p12" "${DOCKERX_CONTAINER}:/home/worker/.local/share/cix/release.pkcs12"
+if [[ $? -ne 0 ]]; then
+ echo 'Copy keys error!' >&2; exit 1; fi
+
+for it in \
+ '$cix/tsa/check_tsa.sh' \
+ '$cix/java/lib/assemble_metadata.sh --rep_owner "${CIX_REP_OWNER}" --rep_name "${CIX_REP_NAME}" --build_variant "${CIX_BUILD_VARIANT}"' \
+ '$cix/java/lib/assemble_artifact.sh --build_variant "${CIX_BUILD_VARIANT}"' \
+ '$cix/java/lib/checks_release.sh' \
+ '$cix/java/lib/jar_sign.sh --signing_password_src SIGNING_PASSWORD' \
+ 'rm -rf "${CIX_WORKDIR}/lib/build/"' \
+ 'rm -rf "${CIX_SHARED}/"*' \
+ ; do docker exec -t \
+  --env "CIX_REP_OWNER=${DOCKERX_OWNER}" \
+  --env "CIX_REP_NAME=${DOCKERX_REP}" \
+  --env 'CIX_BUILD_VARIANT=release' \
+  --env "SIGNING_PASSWORD=${DOCKERX_PASSWORD}" \
   "${DOCKERX_CONTAINER}" /usr/local/bin/bash -c "timeout 2m ${it}"
  if [[ $? != 0 ]]; then echo "Exec \"${it}\" error!" >&2; exit 1; fi
 done
