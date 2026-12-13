@@ -85,7 +85,7 @@ DOCKERX_SUBJECT='cix'
 DOCKERX_SUBJECT_VERSION='bash'
 DOCKERX_SUBJECT_PATH="${DOCKERX_SUBJECT}/${DOCKERX_SUBJECT_VERSION}"
 DOCKERX_REPOSITORY="${DOCKERX_SUBJECT}-${DOCKERX_SUBJECT_VERSION}-${DOCKERX_ARCH}"
-DOCKERX_IMAGE_VERSION_CODE=6
+DOCKERX_IMAGE_VERSION_CODE=7
 DOCKERX_IMAGE_FLAVOR='a'
 DOCKERX_IMAGE_TAG="${DOCKERX_IMAGE_VERSION_CODE}-${DOCKERX_IMAGE_FLAVOR}"
 DOCKERX_IMAGE="${DOCKERX_HOST}/${DOCKERX_NAMESPACE}/${DOCKERX_REPOSITORY}:${DOCKERX_IMAGE_TAG}"
@@ -140,7 +140,7 @@ done
 
 DOCKERX_OWNER='stanuseless'
 DOCKERX_REP='Useless.Bash'
-DOCKERX_SRC_COMMIT='1dcf21ecb84cd7f112171e5a54a25222b86d9e46'
+DOCKERX_SRC_COMMIT='1ff393602b43ddaf4eaad1dd25ae40b9f984f282'
 
 for it in \
  'git init' \
@@ -157,11 +157,30 @@ for it in \
  '$cix/tsa/check_tsa.sh' \
  '$cix/bash/assemble.sh --rep_owner "${CIX_REP_OWNER}" --rep_name "${CIX_REP_NAME}" --build_variant "${CIX_BUILD_VARIANT}" --signing_alias "${CIX_SIGNING_ALIAS}"' \
  '$cix/bash/checks.sh --build_variant "${CIX_BUILD_VARIANT}"' \
+ 'rm -rf "${CIX_WORKDIR}/build/"' \
+ 'rm -rf "${CIX_SHARED}/"*' \
  ; do docker exec -t \
   --env "CIX_REP_OWNER=${DOCKERX_OWNER}" \
   --env "CIX_REP_NAME=${DOCKERX_REP}" \
   --env 'CIX_BUILD_VARIANT=unstable' \
   --env 'CIX_SIGNING_ALIAS=debug' \
+  "${DOCKERX_CONTAINER}" /usr/local/bin/bash -c "${it}"
+ if [[ $? != 0 ]]; then echo "Exec \"${it}\" error!" >&2; exit 1; fi
+done
+
+#
+
+for it in \
+ '$cix/tsa/check_tsa.sh' \
+ '$cix/bash/assemble.sh --rep_owner "${CIX_REP_OWNER}" --rep_name "${CIX_REP_NAME}" --build_variant "${CIX_BUILD_VARIANT}" --signing_alias "${CIX_SIGNING_ALIAS}"' \
+ '$cix/bash/checks.sh --build_variant "${CIX_BUILD_VARIANT}"' \
+ 'rm -rf "${CIX_WORKDIR}/build/"' \
+ 'rm -rf "${CIX_SHARED}/"*' \
+ ; do docker exec -t \
+  --env "CIX_REP_OWNER=${DOCKERX_OWNER}" \
+  --env "CIX_REP_NAME=${DOCKERX_REP}" \
+  --env 'CIX_BUILD_VARIANT=release' \
+  --env 'CIX_SIGNING_ALIAS=release' \
   "${DOCKERX_CONTAINER}" /usr/local/bin/bash -c "${it}"
  if [[ $? != 0 ]]; then echo "Exec \"${it}\" error!" >&2; exit 1; fi
 done
